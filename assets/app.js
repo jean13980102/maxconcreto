@@ -77,7 +77,7 @@
     c.addEventListener('change', () => { try { localStorage.setItem(key, c.checked ? '1' : '0'); } catch {} });
   });
 
-  // orçamento: monta a mensagem e envia por WhatsApp ou e-mail, conforme CONFIG
+  // orçamento: monta a mensagem e envia por WhatsApp, conforme CONFIG
   const form = $('[data-form]');
   if (form) {
     const q = new URLSearchParams(location.search);
@@ -92,17 +92,14 @@
         return v ? `${k}: ${v}` : null;
       }).filter(Boolean);
       const msg = 'Pedido de orçamento - Max Concretos\n' + linhas.join('\n');
-      const box = $('.sent', form), { whatsapp, email } = window.MAX;
+      const box = $('.sent', form), { whatsapp } = window.MAX;
       box.hidden = false;
       $('textarea', box).value = msg;
       if (whatsapp) {
         $('p', box).textContent = 'Abrindo o WhatsApp. Se não abrir, copie o texto abaixo.';
         window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      } else if (email) {
-        $('p', box).textContent = 'Abrindo o seu e-mail. Se não abrir, copie o texto abaixo.';
-        location.href = `mailto:${email}?subject=${encodeURIComponent('Orçamento')}&body=${encodeURIComponent(msg)}`;
       } else {
-        $('p', box).textContent = 'Pedido montado, mas ainda não enviado: falta cadastrar o WhatsApp ou o e-mail da empresa. Copie o texto abaixo.';
+        $('p', box).textContent = 'Pedido montado, mas ainda não enviado: falta cadastrar o WhatsApp da empresa. Copie o texto abaixo.';
       }
     });
     $('[data-copy]', form).addEventListener('click', ev => {

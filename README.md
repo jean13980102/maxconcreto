@@ -22,6 +22,6 @@ Importe o repositório na Vercel com o preset "Other", sem comando de build.
 
 ## Pendências antes de ir ao ar
 
-- Preencher WhatsApp, telefone, e-mail e endereço (sem eles o pedido de orçamento não é enviado)
+- Preencher WhatsApp e telefone (sem o WhatsApp o pedido de orçamento não é enviado)
 - Confirmar o catálogo de produtos e serviços
 - As fotos são ilustrativas (Unsplash)

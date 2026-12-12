@@ -5,9 +5,7 @@ CONFIG = {
     "site_url": "",    # ex.: "https://www.maxconcretos.com.br"
     "whatsapp": "",    # só números com DDI e DDD, ex.: "5531999999999"
     "telefone": "",    # ex.: "(31) 3333-3333"
-    "email": "",       # ex.: "orcamento@maxconcretos.com.br"
-    "endereco": "",
-    "horario": "",     # ex.: "Segunda a sexta, 7h às 17h"
+    "horario": "Segunda a sábado, das 8h às 19h",
     "regiao": "",      # ex.: "Belo Horizonte e região metropolitana"
     "cnpj": "",
 }

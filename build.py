@@ -81,7 +81,7 @@ def layout(path, title, desc, body, cur=""):
     nav = "".join(f'<a href="/{s}"{" aria-current=page" if s == cur else ""}>{n}</a>' for s, n in NAV)
     url = C["site_url"].rstrip("/")
     canon = f'<link rel="canonical" href="{url}/{path}">' if url else ""
-    cfg = json.dumps({"whatsapp": C["whatsapp"], "email": C["email"]})
+    cfg = json.dumps({"whatsapp": C["whatsapp"]})
     prods = "".join(f'<a href="/produtos/{p[0]}">{p[2]}</a>' for p in PRODUTOS[:6])
     doc = f'''<!DOCTYPE html>
 <html lang="pt-BR">
@@ -118,7 +118,7 @@ def layout(path, title, desc, body, cur=""):
     <div><a class="brand" href="/">{MARK}<span><b>MAX</b>CONCRETOS</span></a><p>Concreto usinado e argamassa pronta, do pedido à cura.</p></div>
     <div><h4>Produtos</h4>{prods}<a href="/produtos">Ver todos</a></div>
     <div><h4>Obra</h4><a href="/calculadora">Calculadora de volume</a><a href="/guia-de-concretagem">Guia de concretagem</a><a href="/servicos">Serviços</a><a href="/orcamento">Orçamento</a></div>
-    <div><h4>Contato</h4><ul>{contato_item("telefone","Tel.")}{contato_item("email","E-mail")}{contato_item("endereco","Endereço")}{contato_item("horario","Horário")}</ul><a href="/privacidade">Privacidade</a></div>
+    <div><h4>Contato</h4><ul>{contato_item("telefone","Tel.")}{contato_item("horario","Horário")}</ul><a href="/privacidade">Privacidade</a></div>
   </div>
   <div class="wrap legal">© <span data-year>2026</span> Max Concretos · Imagens ilustrativas{" · CNPJ " + e(C["cnpj"]) if C["cnpj"] else ""}</div>
 </footer>
@@ -318,12 +318,12 @@ layout("orcamento", "Pedir orçamento | Max Concretos", "Peça orçamento de con
 
 layout("contato", "Contato | Max Concretos", "Fale com a Max Concretos.",
   phead("Contato", "Fale com a gente", "Para orçamento, use o formulário: ele já leva as informações da obra.", "vistoria") + f'''
-<section class="sec"><div class="wrap split top-al"><ul class="contact">{contato_item("telefone","Telefone")}{contato_item("whatsapp","WhatsApp")}{contato_item("email","E-mail")}{contato_item("endereco","Endereço")}{contato_item("horario","Horário")}{contato_item("regiao","Região atendida")}</ul>
+<section class="sec"><div class="wrap split top-al"><ul class="contact">{contato_item("telefone","Telefone")}{contato_item("whatsapp","WhatsApp")}{contato_item("horario","Horário")}{contato_item("regiao","Região atendida")}</ul>
 <div><h2>Orçamento</h2><p>Informe local, volume e data em um único pedido.</p><a class="btn" href="/orcamento">Abrir formulário →</a></div></div></section>''', "contato")
 
 layout("privacidade", "Privacidade | Max Concretos", "Como o site da Max Concretos trata seus dados.",
   phead("Legal", "Privacidade", "O que acontece com o que você digita aqui.") + '''
-<section class="sec"><div class="wrap narrow"><h3>Formulário de orçamento</h3><p>Os dados são usados no seu navegador para montar a mensagem do pedido. Este site não grava o formulário em servidor. O envio só acontece quando você confirma no WhatsApp ou no e-mail.</p>
+<section class="sec"><div class="wrap narrow"><h3>Formulário de orçamento</h3><p>Os dados são usados no seu navegador para montar a mensagem do pedido. Este site não grava o formulário em servidor. O envio só acontece quando você confirma no WhatsApp.</p>
 <h3>Armazenamento local</h3><p>A lista de preparo do guia fica salva apenas no seu navegador.</p>
 <h3>Conteúdo externo</h3><p>As fontes são carregadas do Google Fonts e as fotos do Unsplash. Esses serviços recebem o endereço IP do visitante.</p>
 <h3>Seus direitos</h3><p>Pela LGPD, você pode pedir acesso, correção ou exclusão dos dados enviados, pelos canais de contato.</p></div></section>''')
