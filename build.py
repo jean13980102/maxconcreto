@@ -75,7 +75,12 @@ TRUCK = foto("caminhao", 1200)
 # ---------- layout ----------
 def contato_item(k, rotulo):
     v = C.get(k)
-    return f'<li><span>{rotulo}</span>{e(v) if v else "<em>a definir</em>"}</li>'
+    txt = e(v) if v else "<em>a definir</em>"
+    if v and k == "telefone":
+        txt = f'<a href="tel:+{C["whatsapp"]}">{e(v)}</a>'
+    if v and k == "whatsapp":
+        txt = f'<a href="https://wa.me/{v}" target="_blank" rel="noopener">{e(C["telefone"])}</a>'
+    return f'<li><span>{rotulo}</span>{txt}</li>'
 
 def layout(path, title, desc, body, cur=""):
     nav = "".join(f'<a href="/{s}"{" aria-current=page" if s == cur else ""}>{n}</a>' for s, n in NAV)
@@ -94,6 +99,16 @@ def layout(path, title, desc, body, cur=""):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Max Concretos">
+<meta property="og:url" content="{url}/{path}">
+<meta property="og:image" content="{url}/assets/og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Max Concretos: concreto usinado e argamassa pronta">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 {canon}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,7 +118,7 @@ def layout(path, title, desc, body, cur=""):
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-<div class="util"><span>Concreto usinado e argamassa pronta para construtoras e obras particulares</span><span>{e(C["telefone"]) + " · " if C["telefone"] else ""}<a href="/contato">Atendimento</a></span></div>
+<div class="util"><span>Concreto usinado e argamassa pronta para construtoras e obras particulares</span><span>{f'<a href="tel:+{C["whatsapp"]}">{e(C["telefone"])}</a> · ' if C["telefone"] else ""}<a href="/contato">Atendimento</a></span></div>
 <header class="top">
   <a class="brand" href="/">{MARK}<span><b>MAX</b>CONCRETOS</span></a>
   <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>

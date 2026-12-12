@@ -2,9 +2,9 @@
 """Dados do site. Preencha CONFIG com os dados reais da Max Concretos e rode: python build.py"""
 
 CONFIG = {
-    "site_url": "",    # ex.: "https://www.maxconcretos.com.br"
-    "whatsapp": "",    # só números com DDI e DDD, ex.: "5531999999999"
-    "telefone": "",    # ex.: "(31) 3333-3333"
+    "site_url": "https://www.maxconcretos.com",    # ex.: "https://www.maxconcretos.com.br"
+    "whatsapp": "5571997301323",    # só números com DDI e DDD, ex.: "5531999999999"
+    "telefone": "(71) 99730-1323",    # ex.: "(31) 3333-3333"
     "horario": "Segunda a sábado, das 8h às 19h",
     "regiao": "",      # ex.: "Belo Horizonte e região metropolitana"
     "cnpj": "",

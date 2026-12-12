@@ -344,3 +344,4 @@ h1,h2,h3,p,li,a,td,dd{overflow-wrap:break-word}
 }
 @media(max-width:640px){.hero .wrap{flex:1}}
 @media(max-width:800px){.foot .brand{min-height:44px}}
+@media(max-width:800px){.contact li a,.foot li a{display:inline-flex;align-items:center;min-height:44px}}
