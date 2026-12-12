@@ -16,12 +16,13 @@ Abra http://localhost:8127
 
 Depois de editar, gere as páginas com `python build.py` e faça o commit.
 
+Todos os botões de orçamento abrem o WhatsApp definido em `content.py` (ao trocar o número, ajuste também o redirect em `vercel.json`).
+
 ## Publicar
 
 Importe o repositório na Vercel com o preset "Other", sem comando de build.
 
 ## Pendências antes de ir ao ar
 
-- Preencher WhatsApp e telefone (sem o WhatsApp o pedido de orçamento não é enviado)
 - Confirmar o catálogo de produtos e serviços
 - As fotos são ilustrativas (Unsplash)

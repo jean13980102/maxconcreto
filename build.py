@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Gera o site estático da Max Concretos. Uso: python build.py"""
-import json, pathlib
+import json, pathlib, re
+from urllib.parse import quote
 from html import escape as e
 from content import CONFIG as C, PRODUTOS, SERVICOS, ETAPAS, FAQ
 
@@ -82,6 +83,17 @@ def contato_item(k, rotulo):
         txt = f'<a href="https://wa.me/{v}" target="_blank" rel="noopener">{e(C["telefone"])}</a>'
     return f'<li><span>{rotulo}</span>{txt}</li>'
 
+def wa(msg="Olá! Vim pelo site e quero um orçamento."):
+    return f'https://wa.me/{C["whatsapp"]}?text={quote(msg)}'
+
+def usar_whatsapp(doc):
+    nomes = {p[0]: p[2] for p in PRODUTOS}
+    def troca(m):
+        slug = m.group(1)
+        msg = [f"Olá! Vim pelo site e quero um orçamento de {nomes[slug]}."] if slug else []
+        return f'href="{wa(*msg)}" target="_blank" rel="noopener"'
+    return re.sub(r'href="/orcamento(?:\?produto=([a-z-]+))?"', troca, doc)
+
 def layout(path, title, desc, body, cur=""):
     nav = "".join(f'<a href="/{s}"{" aria-current=page" if s == cur else ""}>{n}</a>' for s, n in NAV)
     url = C["site_url"].rstrip("/")
@@ -118,11 +130,11 @@ def layout(path, title, desc, body, cur=""):
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-<div class="util"><span>Concreto usinado e argamassa pronta para construtoras e obras particulares</span><span>{f'<a href="tel:+{C["whatsapp"]}">{e(C["telefone"])}</a> · ' if C["telefone"] else ""}<a href="/contato">Atendimento</a></span></div>
+<div class="util"><span>Concreto usinado e argamassa pronta para construtoras e obras particulares</span><span>{f'<a href="tel:+{C["whatsapp"]}">{e(C["telefone"])}</a> · ' if C["telefone"] else ""}<a href="/orcamento">WhatsApp</a></span></div>
 <header class="top">
   <a class="brand" href="/">{MARK}<span><b>MAX</b>CONCRETOS</span></a>
   <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
-  <nav id="menu" aria-label="Principal">{nav}<a class="cta-nav" href="/orcamento">Pedir orçamento →</a></nav>
+  <nav id="menu" aria-label="Principal">{nav}<a class="cta-nav" href="/orcamento">Orçamento no WhatsApp →</a></nav>
 </header>
 <main id="conteudo">
 {body}
@@ -142,6 +154,7 @@ def layout(path, title, desc, body, cur=""):
 </body>
 </html>
 '''
+    doc = usar_whatsapp(doc)
     out = ROOT / (f"{path}.html" if path else "index.html")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc, encoding="utf-8")
@@ -180,7 +193,7 @@ CALC = '''<form class="calc" data-calc>
     <label>Folga para perdas (%)<input type="number" name="perda" min="0" max="30" step="1" value="5" inputmode="numeric"></label>
   </div>
   <output class="result"><span>Volume a pedir</span><b data-vol>0,00</b><i>m³</i><small data-det></small>
-  <a class="btn" data-pedir href="/orcamento">Pedir esse volume →</a></output>
+  <a class="btn" data-pedir href="/orcamento">Pedir no WhatsApp →</a></output>
 </form>'''
 
 SELETOR = '''<div class="picker" data-picker>
@@ -197,7 +210,7 @@ SELETOR = '''<div class="picker" data-picker>
 
 CTA = '''<section class="cta" style="--bg:url(CTAFOTO)"><div class="wrap"><h2>Tem concretagem marcada?</h2>
 <p>Mande volume, local e data. A proposta começa por aí.</p>
-<a class="btn dark" href="/orcamento">Pedir orçamento →</a></div></section>'''
+<a class="btn dark" href="/orcamento">Orçamento no WhatsApp →</a></div></section>'''
 
 CTA = CTA.replace("CTAFOTO", "'" + foto_url("ceu", 1600) + "'")
 
@@ -222,14 +235,14 @@ home = f'''
   <div class="wrap">
     <h1>Concreto que sustenta grandes e pequenas obras</h1>
     <p class="lead">Concreto usinado e argamassa pronta, dosados conforme o projeto e programados para a sua equipe.</p>
-    <div class="row"><a class="btn" href="/orcamento">Pedir orçamento</a><a class="btn line" href="/empresa">Conheça a Max</a></div>
+    <div class="row"><a class="btn" href="/orcamento">Orçamento no WhatsApp</a><a class="btn line" href="/empresa">Conheça a Max</a></div>
   </div>
 </section>
 <nav class="quick" aria-label="Acesso rápido"><div class="wrap">
   <a href="/produtos"><b>Produtos</b><span>Concretos e argamassas</span></a>
   <a href="/calculadora"><b>Calculadora</b><span>Volume para a sua peça</span></a>
   <a href="/guia-de-concretagem"><b>Guia de obra</b><span>Do preparo à cura</span></a>
-  <a href="/orcamento"><b>Orçamento</b><span>Conte sobre a obra</span></a>
+  <a href="/orcamento"><b>Orçamento</b><span>Fale no WhatsApp</span></a>
 </div></nav>
 <section class="sec"><div class="wrap split">
   <div><p class="tag">A Max Concretos</p><h2>Compromisso com a hora marcada</h2>
@@ -280,7 +293,7 @@ for p in PRODUTOS:
     <div><h3>Cuidados na obra</h3><ul class="bul">{"".join(f"<li>{u}</li>" for u in cuid)}</ul></div></div>
   </article>
   <aside class="sheet">{texture(slug)}<dl><dt>Família</dt><dd>{fam}</dd><dt>Resistência</dt><dd>{res}</dd><dt>Consistência</dt><dd>{slump}</dd></dl>
-  <p class="note">Valores de referência. Vale o especificado em projeto.</p><a class="btn" href="/orcamento?produto={slug}">Orçar este produto →</a></aside>
+  <p class="note">Valores de referência. Vale o especificado em projeto.</p><a class="btn" href="/orcamento?produto={slug}">Orçar no WhatsApp →</a></aside>
 </div></section>
 <section class="sec alt"><div class="wrap"><header class="h"><h2>Veja também</h2></header>{cards(rel)}</div></section>''' + CTA)
     layout(f"produtos/{slug}", f"{nome} | Max Concretos", f"{nome}: {cham}", body, "produtos")
@@ -315,30 +328,14 @@ layout("empresa", "A Max Concretos", "Conheça o jeito de trabalhar da Max Concr
 <li class="rv"><h3>Ritmo</h3><p>A programação considera a sua equipe, não só a nossa rota.</p></li>
 <li class="rv"><h3>Cuidado</h3><p>Segurança no canteiro e no trânsito não é negociável.</p></li></ul></div></section>''' + CTA, "empresa")
 
-opts = "".join(f'<option value="{p[0]}">{p[2]}</option>' for p in PRODUTOS)
-FORM = f'''<form class="form" data-form>
-<label>Nome<input name="Nome" required autocomplete="name"></label>
-<label>Telefone<input name="Telefone" type="tel" required autocomplete="tel"></label>
-<label>Cidade e bairro da obra<input name="Local" required></label>
-<label>Produto<select name="Produto"><option value="">Ainda não sei</option>{opts}</select></label>
-<label>Volume estimado (m³)<input name="Volume" type="number" min="0" step="0.5" inputmode="decimal"></label>
-<label>Data desejada<input name="Data" type="date"></label>
-<label>Precisa de bomba?<select name="Bomba"><option>Não sei</option><option>Sim</option><option>Não</option></select></label>
-<label class="full">Detalhes<textarea name="Detalhes" rows="4" placeholder="Resistência do projeto, acesso, andar..."></textarea></label>
-<button class="btn full" type="submit">Montar pedido →</button>
-<div class="full sent" hidden role="status"><p></p><textarea rows="9" readonly></textarea><button type="button" class="btn line" data-copy>Copiar pedido</button></div>
-</form>'''
-layout("orcamento", "Pedir orçamento | Max Concretos", "Peça orçamento de concreto usinado ou argamassa pronta.",
-  phead("Orçamento", "Conte sobre a sua obra", "Quanto mais completo, mais certeira é a proposta.") + f'<section class="sec"><div class="wrap narrow">{FORM}</div></section>', "orcamento")
-
 layout("contato", "Contato | Max Concretos", "Fale com a Max Concretos.",
-  phead("Contato", "Fale com a gente", "Para orçamento, use o formulário: ele já leva as informações da obra.", "vistoria") + f'''
+  phead("Contato", "Fale com a gente", "Orçamento e atendimento pelo WhatsApp.", "vistoria") + f'''
 <section class="sec"><div class="wrap split top-al"><ul class="contact">{contato_item("telefone","Telefone")}{contato_item("whatsapp","WhatsApp")}{contato_item("horario","Horário")}{contato_item("regiao","Região atendida")}</ul>
-<div><h2>Orçamento</h2><p>Informe local, volume e data em um único pedido.</p><a class="btn" href="/orcamento">Abrir formulário →</a></div></div></section>''', "contato")
+<div><h2>Orçamento</h2><p>Mande o local da obra, o volume e a data desejada.</p><a class="btn" href="/orcamento">Chamar no WhatsApp →</a></div></div></section>''', "contato")
 
 layout("privacidade", "Privacidade | Max Concretos", "Como o site da Max Concretos trata seus dados.",
   phead("Legal", "Privacidade", "O que acontece com o que você digita aqui.") + '''
-<section class="sec"><div class="wrap narrow"><h3>Formulário de orçamento</h3><p>Os dados são usados no seu navegador para montar a mensagem do pedido. Este site não grava o formulário em servidor. O envio só acontece quando você confirma no WhatsApp.</p>
+<section class="sec"><div class="wrap narrow"><h3>Contato pelo WhatsApp</h3><p>Este site não tem formulário nem grava dados em servidor. Ao tocar em um botão de orçamento, você abre o WhatsApp com uma mensagem pronta e decide se envia.</p>
 <h3>Armazenamento local</h3><p>A lista de preparo do guia fica salva apenas no seu navegador.</p>
 <h3>Conteúdo externo</h3><p>As fontes são carregadas do Google Fonts e as fotos do Unsplash. Esses serviços recebem o endereço IP do visitante.</p>
 <h3>Seus direitos</h3><p>Pela LGPD, você pode pedir acesso, correção ou exclusão dos dados enviados, pelos canais de contato.</p></div></section>''')

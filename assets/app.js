@@ -63,7 +63,9 @@
       const total = v * (1 + n('perda') / 100);
       $('[data-vol]', f).textContent = fmt(total);
       $('[data-det]', f).textContent = `${fmt(v)} m³ da peça + ${n('perda')}% de folga`;
-      $('[data-pedir]', f).href = '/orcamento?volume=' + total.toFixed(2);
+      const link = $('[data-pedir]', f);
+      link.target = '_blank'; link.rel = 'noopener';
+      link.href = `https://wa.me/${window.MAX.whatsapp}?text=` + encodeURIComponent(`Olá! Vim pelo site e quero um orçamento de ${fmt(total)} m³ de concreto.`);
     };
     f.addEventListener('input', run);
     f.addEventListener('submit', ev => ev.preventDefault());
@@ -77,33 +79,4 @@
     c.addEventListener('change', () => { try { localStorage.setItem(key, c.checked ? '1' : '0'); } catch {} });
   });
 
-  // orçamento: monta a mensagem e envia por WhatsApp, conforme CONFIG
-  const form = $('[data-form]');
-  if (form) {
-    const q = new URLSearchParams(location.search);
-    if (q.get('produto')) form.elements.Produto.value = q.get('produto');
-    if (q.get('volume')) { form.elements.Volume.step = 'any'; form.elements.Volume.value = q.get('volume'); }
-    form.addEventListener('submit', ev => {
-      ev.preventDefault();
-      const prod = form.elements.Produto;
-      const linhas = [...new FormData(form)].map(([k, v]) => {
-        if (k === 'Produto') v = prod.options[prod.selectedIndex].text;
-        if (k === 'Data' && v) v = v.split('-').reverse().join('/');
-        return v ? `${k}: ${v}` : null;
-      }).filter(Boolean);
-      const msg = 'Pedido de orçamento - Max Concretos\n' + linhas.join('\n');
-      const box = $('.sent', form), { whatsapp } = window.MAX;
-      box.hidden = false;
-      $('textarea', box).value = msg;
-      if (whatsapp) {
-        $('p', box).textContent = 'Abrindo o WhatsApp. Se não abrir, copie o texto abaixo.';
-        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      } else {
-        $('p', box).textContent = 'Pedido montado, mas ainda não enviado: falta cadastrar o WhatsApp da empresa. Copie o texto abaixo.';
-      }
-    });
-    $('[data-copy]', form).addEventListener('click', ev => {
-      navigator.clipboard.writeText($('.sent textarea', form).value).then(() => (ev.target.textContent = 'Copiado'));
-    });
-  }
 })();
